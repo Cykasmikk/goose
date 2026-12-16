@@ -18,6 +18,7 @@ import type {
   McpUiStyleVariableKey,
   McpUiStyles,
 } from '@modelcontextprotocol/ext-apps/app-bridge';
+import { patinaThemes } from './patina-themes';
 
 type ThemeTokens = Record<McpUiStyleVariableKey, string>;
 
@@ -260,8 +261,10 @@ const auraColorTokens: ColorTokens = {
 
 // Aura is monospace-first — override the shared sans family.
 const auraFontTokens: Partial<Pick<ThemeTokens, BaseTokenKey>> = {
-  '--font-sans': 'ui-monospace, "SFMono-Regular", "Menlo", "Cascadia Mono", "Segoe UI Mono", monospace',
-  '--font-mono': 'ui-monospace, "SFMono-Regular", "Menlo", "Cascadia Mono", "Segoe UI Mono", monospace',
+  '--font-sans':
+    'ui-monospace, "SFMono-Regular", "Menlo", "Cascadia Mono", "Segoe UI Mono", monospace',
+  '--font-mono':
+    'ui-monospace, "SFMono-Regular", "Menlo", "Cascadia Mono", "Segoe UI Mono", monospace',
 };
 
 // ---------------------------------------------------------------------------
@@ -277,19 +280,84 @@ export const auraTokens: ThemeTokens = { ...baseTokens, ...auraFontTokens, ...au
 // the token system; `tokens` is the map applied to :root. Adding a future theme
 // is a single entry here plus its token map above.
 // ---------------------------------------------------------------------------
-export type ThemeId = 'light' | 'dark' | 'aura';
+export type PatinaThemeId = `patina-${string}`;
+export type ThemeId = 'light' | 'dark' | 'aura' | PatinaThemeId;
 export type ThemeVariant = 'light' | 'dark';
+
+export const DEFAULT_THEME_ID: ThemeId = 'patina-neon';
+
+export interface LivingColors {
+  well: string;
+  ground: string;
+  surf: string;
+  teal: string;
+  line: string;
+  glass: string;
+}
 
 interface ThemeDefinition {
   variant: ThemeVariant;
   tokens: ThemeTokens;
+  name?: string;
+  living?: LivingColors;
 }
+
+const patinaBaseTokens: Partial<Pick<ThemeTokens, BaseTokenKey>> = {
+  '--font-sans': "'Familjen Grotesk', system-ui, sans-serif",
+  '--font-mono': "'Sometype Mono', ui-monospace, monospace",
+  '--border-radius-xs': '2px',
+  '--border-radius-sm': '4px',
+  '--border-radius-md': '6px',
+  '--border-radius-lg': '10px',
+  '--border-radius-xl': '16px',
+};
+
+const patinaShadows = (paper: boolean): Pick<ColorTokens, `--shadow-${string}` & ColorTokenKey> =>
+  paper
+    ? {
+        '--shadow-hairline': '0 0 0 1px rgba(2, 40, 40, 0.08)',
+        '--shadow-sm': 'inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 1px 2px rgba(2, 40, 40, 0.14)',
+        '--shadow-md':
+          'inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 4px 10px -2px rgba(2, 40, 40, 0.18)',
+        '--shadow-lg':
+          '0 14px 32px -8px rgba(2, 40, 40, 0.28), 0 4px 8px -4px rgba(2, 40, 40, 0.16)',
+      }
+    : {
+        '--shadow-hairline': '0 0 0 1px rgba(0, 0, 0, 0.35)',
+        '--shadow-sm': 'inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 1px 2px rgba(0, 0, 0, 0.45)',
+        '--shadow-md':
+          'inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 4px 10px -2px rgba(0, 0, 0, 0.5)',
+        '--shadow-lg': '0 14px 32px -8px rgba(0, 0, 0, 0.6), 0 4px 8px -4px rgba(0, 0, 0, 0.4)',
+      };
+
+const patinaDefinitions = Object.fromEntries(
+  patinaThemes.map((theme) => [
+    theme.id,
+    {
+      variant: theme.paper ? 'light' : 'dark',
+      name: theme.name,
+      living: theme.living,
+      tokens: {
+        ...baseTokens,
+        ...patinaBaseTokens,
+        ...(theme.colors as Record<ColorTokenKey, string>),
+        ...patinaShadows(theme.paper),
+      } as ThemeTokens,
+    } satisfies ThemeDefinition,
+  ])
+) as Record<PatinaThemeId, ThemeDefinition>;
+
+export const patinaThemeIds = patinaThemes.map((theme) => theme.id as PatinaThemeId);
 
 export const themes: Record<ThemeId, ThemeDefinition> = {
   light: { variant: 'light', tokens: lightTokens },
   dark: { variant: 'dark', tokens: darkTokens },
   aura: { variant: 'dark', tokens: auraTokens },
+  ...patinaDefinitions,
 };
+
+export const isThemeId = (value: unknown): value is ThemeId =>
+  typeof value === 'string' && Object.hasOwn(themes, value);
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -358,13 +426,11 @@ export function buildMcpHostStyles(themeId: ThemeId = 'light'): McpUiHostStyles 
  * Electron settings store and is applied by ThemeContext once loaded.
  */
 export function getResolvedTheme(): ThemeId {
-  const useSystem = localStorage.getItem('use_system_theme') !== 'false';
-  if (useSystem) {
+  if (localStorage.getItem('use_system_theme') === 'true') {
     return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   }
   const stored = localStorage.getItem('theme');
-  if (stored === 'aura') return 'aura';
-  return stored === 'dark' ? 'dark' : 'light';
+  return isThemeId(stored) ? stored : DEFAULT_THEME_ID;
 }
 
 /**
@@ -373,7 +439,7 @@ export function getResolvedTheme(): ThemeId {
  */
 export function applyThemeTokens(theme?: ThemeId): void {
   const resolved = theme ?? getResolvedTheme();
-  const { tokens } = themes[resolved] ?? themes.light;
+  const { tokens } = themes[resolved] ?? themes[DEFAULT_THEME_ID];
   const root = document.documentElement;
   for (const [key, value] of Object.entries(tokens)) {
     root.style.setProperty(key, value);

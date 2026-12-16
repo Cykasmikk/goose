@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { PatinaBackdrop } from '../patina/PatinaBackdrop';
 import { IpcRendererEvent } from 'electron';
 import { Outlet, useLocation } from 'react-router';
 import { motion } from 'framer-motion';
@@ -122,7 +123,8 @@ const AppLayoutContent: React.FC<AppLayoutContentProps> = ({ activeSessions, liv
   );
 
   return (
-    <div className="flex flex-1 w-full h-full relative animate-fade-in bg-background-primary flex-row">
+    <div className="patina-canvas flex flex-1 w-full h-full relative animate-fade-in bg-background-primary flex-row">
+      <PatinaBackdrop />
       <div
         style={{ zIndex: Z_INDEX.HEADER }}
         className={cn('absolute flex items-center gap-1', headerPadding, headerTop, 'ml-1.5')}
@@ -141,7 +143,7 @@ const AppLayoutContent: React.FC<AppLayoutContentProps> = ({ activeSessions, liv
 
       {/* Main content with navigation. Shared white canvas; the sidebar is a
           rounded outlined card floating on it with breathing room. */}
-      <div className="flex flex-1 w-full h-full min-h-0 flex-row">
+      <div className="relative flex flex-1 w-full h-full min-h-0 flex-row">
         <motion.div
           key="nav"
           initial={false}

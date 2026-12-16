@@ -1,0 +1,11 @@
+{
+  "id": "developer",
+  "name": "Developer",
+  "description": "Stock Goose with coding tools on, for technical staff.",
+  "version": "1.0.0",
+  "theme": "patina-ink",
+  "extensions": {
+    "developer": { "enabled": true },
+    "memory": { "enabled": true }
+  }
+}

@@ -1,10 +1,16 @@
 import React, { createContext, useContext, useEffect, useState, useCallback, useMemo } from 'react';
-import { applyThemeTokens, buildMcpHostStyles, themes } from '../theme/theme-tokens';
+import {
+  applyThemeTokens,
+  buildMcpHostStyles,
+  DEFAULT_THEME_ID,
+  isThemeId,
+  themes,
+} from '../theme/theme-tokens';
 import type { ThemeId, ThemeVariant } from '../theme/theme-tokens';
 import { defaultSettings } from '../utils/settings';
 import type { McpUiHostStyles } from '@modelcontextprotocol/ext-apps/app-bridge';
 
-type ThemePreference = 'light' | 'dark' | 'aura' | 'system';
+export type ThemePreference = ThemeId | 'system';
 type ResolvedTheme = ThemeVariant;
 
 interface ThemeContextValue {
@@ -42,9 +48,9 @@ interface ThemeProviderProps {
 }
 
 export function ThemeProvider({ children }: ThemeProviderProps) {
-  // Start with light theme to avoid flash, will update once settings load
-  const [userThemePreference, setUserThemePreferenceState] = useState<ThemePreference>('light');
-  const [resolvedThemeId, setResolvedThemeId] = useState<ThemeId>('light');
+  const [userThemePreference, setUserThemePreferenceState] =
+    useState<ThemePreference>(DEFAULT_THEME_ID);
+  const [resolvedThemeId, setResolvedThemeId] = useState<ThemeId>(DEFAULT_THEME_ID);
   const resolvedTheme = themes[resolvedThemeId].variant;
   const mcpHostStyles = useMemo(() => buildMcpHostStyles(resolvedThemeId), [resolvedThemeId]);
 
@@ -56,10 +62,7 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
           window.electron.getSetting('theme'),
         ]);
 
-        const theme =
-          typeof savedTheme === 'string' && Object.hasOwn(themes, savedTheme)
-            ? savedTheme
-            : defaultSettings.theme;
+        const theme = isThemeId(savedTheme) ? savedTheme : defaultSettings.theme;
         const preference: ThemePreference = useSystemTheme ? 'system' : theme;
 
         setUserThemePreferenceState(preference);

@@ -6,6 +6,7 @@ import { SearchView } from './conversation/SearchView';
 import LoadingGoose from './LoadingGoose';
 import MessageList from './MessageList';
 import { MainPanelLayout } from './Layout/MainPanelLayout';
+import { announceWorking } from './patina/PatinaBackdrop';
 import ChatInput from './ChatInput';
 import { ChatInputCard } from './ChatInputCard';
 import { SubagentSessionNotice } from './SubagentSessionNotice';
@@ -173,6 +174,10 @@ export default function BaseChat({
   const sessionLoaded = session !== undefined;
   const isSubagentSession = session?.session_type === 'sub_agent';
   const liveVoiceChatBusy = chatState !== ChatState.Idle;
+
+  useEffect(() => {
+    if (isActiveSession) announceWorking(chatState !== ChatState.Idle);
+  }, [isActiveSession, chatState]);
 
   useEffect(() => {
     if (!isActiveSession || !shouldStartLiveVoice || liveVoiceAvailability === null) {

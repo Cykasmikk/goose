@@ -1,0 +1,17 @@
+{
+  "id": "office",
+  "name": "Office assistant",
+  "description": "Everyday help with email, documents, meetings and finding information. No coding tools.",
+  "version": "1.0.0",
+  "theme": "patina-neon",
+  "env": {
+    "GOOSE_DISABLE_TELEMETRY": "1"
+  },
+  "extensions": {
+    "developer": { "enabled": false },
+    "computercontroller": { "enabled": false },
+    "autovisualiser": { "enabled": false },
+    "memory": { "enabled": true },
+    "tutorial": { "enabled": false }
+  }
+}

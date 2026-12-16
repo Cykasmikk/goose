@@ -1,3 +1,4 @@
+import { DEFAULT_THEME_ID, type ThemeId } from '../theme/theme-tokens';
 export type RecentModel = {
   provider: string;
   model: string;
@@ -50,7 +51,7 @@ export interface Settings {
   keyboardShortcuts: KeyboardShortcuts;
 
   // UI preferences (migrated from localStorage)
-  theme: 'dark' | 'light' | 'aura';
+  theme: ThemeId;
   useSystemTheme: boolean;
   language: LanguageSetting;
   responseStyle: string;
@@ -92,8 +93,8 @@ export const defaultSettings: Settings = {
   },
 
   // UI preferences
-  theme: 'light',
-  useSystemTheme: true,
+  theme: DEFAULT_THEME_ID,
+  useSystemTheme: false,
   language: 'system',
   responseStyle: 'concise',
   showPricing: true,

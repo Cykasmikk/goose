@@ -27,6 +27,8 @@ import path from 'node:path';
 import os from 'node:os';
 import { execFileSync, spawn, execFile } from 'child_process';
 import { connectRemoteBackend } from './remoteBackends';
+import { applyFlavor } from './flavors';
+import { isThemeId } from './theme/theme-tokens';
 import { closeBackendProbe } from './backendProbe';
 import {
   clientCertificatePreferencesFromEnv,
@@ -183,6 +185,23 @@ function translateMenuLabels(items: MenuItem[]): void {
       translateMenuLabels(item.submenu.items);
     }
   }
+}
+
+const flavorBundleDir = app.isPackaged
+  ? path.join(process.resourcesPath, 'flavors')
+  : path.join(app.getAppPath(), 'src', 'flavors');
+
+const activeFlavor = (() => {
+  try {
+    return applyFlavor(flavorBundleDir, app.getPath('userData'), process.env);
+  } catch (error) {
+    log.error('[Main] Failed to apply flavor:', error);
+    return null;
+  }
+})();
+
+if (activeFlavor?.flavor.theme && isThemeId(activeFlavor.flavor.theme)) {
+  defaultSettings.theme = activeFlavor.flavor.theme;
 }
 
 // Settings management
