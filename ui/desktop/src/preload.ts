@@ -2,6 +2,8 @@ import Electron, { contextBridge, ipcRenderer, webUtils } from 'electron';
 import type { AcpConnectionInfo } from './gooseServeLeaseRegistry';
 import type { ClientCertificateStatus } from './keystoreCertificates';
 import type { Persona, PersonaEntry } from './personas';
+import type { Report } from './reports';
+import type { ReportTemplateEntry } from './reportStore';
 import { Recipe } from './recipe';
 import type { GooseApp } from './types/apps';
 import type { StartRecipePayload } from './types/recipeDeepLink';
@@ -140,6 +142,12 @@ type ElectronAPI = {
   listPersonas: () => Promise<PersonaEntry[]>;
   savePersona: (persona: Persona) => Promise<PersonaEntry[]>;
   deletePersona: (id: string) => Promise<PersonaEntry[]>;
+  listReportTemplates: () => Promise<ReportTemplateEntry[]>;
+  listReports: () => Promise<Report[]>;
+  getReport: (id: string) => Promise<Report | null>;
+  saveReport: (report: Report) => Promise<Report>;
+  deleteReport: (id: string) => Promise<void>;
+  exportReport: (id: string, format: 'docx' | 'pdf') => Promise<string | null>;
   getSecretKey: () => Promise<string | null>;
   getAcpUrl: () => Promise<string | null>;
   getAcpConnectionInfo: () => Promise<AcpConnectionInfo | null>;
@@ -245,6 +253,13 @@ const electronAPI: ElectronAPI = {
   listPersonas: () => ipcRenderer.invoke('personas:list'),
   savePersona: (persona: Persona) => ipcRenderer.invoke('personas:save', persona),
   deletePersona: (id: string) => ipcRenderer.invoke('personas:delete', id),
+  listReportTemplates: () => ipcRenderer.invoke('reports:templates'),
+  listReports: () => ipcRenderer.invoke('reports:list'),
+  getReport: (id: string) => ipcRenderer.invoke('reports:get', id),
+  saveReport: (report: Report) => ipcRenderer.invoke('reports:save', report),
+  deleteReport: (id: string) => ipcRenderer.invoke('reports:delete', id),
+  exportReport: (id: string, format: 'docx' | 'pdf') =>
+    ipcRenderer.invoke('reports:export', id, format),
   getSetting: async <K extends SettingKey>(key: K): Promise<Settings[K]> => {
     try {
       // Check for localStorage value first (lazy migration)

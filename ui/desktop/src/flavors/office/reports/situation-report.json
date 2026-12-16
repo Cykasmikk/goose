@@ -1,0 +1,14 @@
+{
+  "id": "situation-report",
+  "name": "Situation report",
+  "description": "A short update on an ongoing matter: what happened, what it means, what happens next.",
+  "instructions": "Write for a busy senior reader. Lead with the bottom line. Keep it to one page where possible. Use plain English and short paragraphs. Separate confirmed facts from assessments and say how confident each assessment is.",
+  "sections": [
+    { "heading": "Bottom line", "guidance": "Two or three sentences a reader can stop after." },
+    { "heading": "Background", "guidance": "Only what the reader needs to understand the update." },
+    { "heading": "Current situation", "guidance": "Confirmed facts, with times and sources where known." },
+    { "heading": "Assessment", "guidance": "What it means, with confidence and the reasoning behind it." },
+    { "heading": "Next steps", "guidance": "Actions, owners and dates." }
+  ],
+  "wordTemplate": "situation-report.docx"
+}

@@ -46,6 +46,7 @@ import ExtensionsView, { ExtensionsViewOptions } from './components/extensions/E
 import RecipesView from './components/recipes/RecipesView';
 import SkillsView from './components/skills/SkillsView';
 import PersonasView from './components/personas/PersonasView';
+import ReportsView from './components/reports/ReportsView';
 import AppsView from './components/apps/AppsView';
 import StandaloneAppView from './components/apps/StandaloneAppView';
 import { View, ViewOptions } from './utils/navigationUtils';
@@ -720,6 +721,7 @@ export function AppInner() {
               <Route path="recipes" element={<RecipesRoute />} />
               <Route path="skills" element={<SkillsRoute />} />
               <Route path="personas" element={<PersonasView />} />
+              <Route path="reports" element={<ReportsView />} />
               <Route path="permission" element={<PermissionRoute />} />
             </Route>
           </Routes>

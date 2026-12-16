@@ -3539,6 +3539,72 @@
   "recipesView.yamlFiles": {
     "defaultMessage": "YAML Files"
   },
+  "reports.back": {
+    "defaultMessage": "All reports"
+  },
+  "reports.blank": {
+    "defaultMessage": "Write it myself"
+  },
+  "reports.delete": {
+    "defaultMessage": "Delete"
+  },
+  "reports.description": {
+    "defaultMessage": "Draft a report with goose from a template, then edit it here and export to Word or PDF."
+  },
+  "reports.draftWithGoose": {
+    "defaultMessage": "Draft with goose"
+  },
+  "reports.edit": {
+    "defaultMessage": "Markdown"
+  },
+  "reports.emptyLibrary": {
+    "defaultMessage": "Nothing here yet. In a chat, use \"Save to Reports\" under a reply to keep it."
+  },
+  "reports.exportPdf": {
+    "defaultMessage": "PDF"
+  },
+  "reports.exportWord": {
+    "defaultMessage": "Word"
+  },
+  "reports.exported": {
+    "defaultMessage": "Exported to {path}"
+  },
+  "reports.failed": {
+    "defaultMessage": "Something went wrong"
+  },
+  "reports.library": {
+    "defaultMessage": "Your reports"
+  },
+  "reports.newTitle": {
+    "defaultMessage": "New {template}"
+  },
+  "reports.noTemplates": {
+    "defaultMessage": "No report templates are set up for this workspace."
+  },
+  "reports.preview": {
+    "defaultMessage": "Preview"
+  },
+  "reports.save": {
+    "defaultMessage": "Save"
+  },
+  "reports.saved": {
+    "defaultMessage": "Report saved"
+  },
+  "reports.templates": {
+    "defaultMessage": "Start from a template"
+  },
+  "reports.title": {
+    "defaultMessage": "Reports"
+  },
+  "reports.titleLabel": {
+    "defaultMessage": "Title"
+  },
+  "reports.updated": {
+    "defaultMessage": "Updated {date}"
+  },
+  "reports.wordTemplate": {
+    "defaultMessage": "House Word template"
+  },
   "resetProviderSection.resetButton": {
     "defaultMessage": "Reset Provider and Model"
   },
@@ -3556,6 +3622,12 @@
   },
   "responseStyle.detailedLabel": {
     "defaultMessage": "Detailed"
+  },
+  "saveToReports.failed": {
+    "defaultMessage": "Could not save to Reports"
+  },
+  "saveToReports.save": {
+    "defaultMessage": "Save to Reports"
   },
   "scheduleDetailView.actions": {
     "defaultMessage": "Actions"

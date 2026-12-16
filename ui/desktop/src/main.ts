@@ -28,6 +28,16 @@ import os from 'node:os';
 import { execFileSync, spawn, execFile } from 'child_process';
 import { connectRemoteBackend } from './remoteBackends';
 import { applyFlavor } from './flavors';
+import { reportToDocx, reportToHtml } from './reportExport';
+import {
+  deleteReport,
+  getReport,
+  listReports,
+  loadReportTemplates,
+  readWordTemplate,
+  saveReport,
+} from './reportStore';
+import { safeFileName } from './reports';
 import { deleteUserPersona, listPersonas, saveUserPersona } from './personaStore';
 import { isOfflineDeployment, isTelemetryForcedOff } from './offline';
 import { isThemeId } from './theme/theme-tokens';
@@ -510,6 +520,60 @@ ipcMain.handle('personas:save', (_event, persona: unknown) =>
 ipcMain.handle('personas:delete', (_event, id: unknown) => {
   if (typeof id !== 'string') throw new Error('Invalid persona id');
   return deleteUserPersona(activeFlavorDir, userPersonasFile, id);
+});
+
+const reportsDir = path.join(activeFlavor?.pathRoot ?? app.getPath('userData'), 'reports');
+
+const renderPdf = async (html: string): Promise<Buffer> => {
+  const window = new BrowserWindow({
+    show: false,
+    webPreferences: { javascript: false, sandbox: true, offscreen: true },
+  });
+  try {
+    await window.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(html)}`);
+    return await window.webContents.printToPDF({ pageSize: 'A4', printBackground: true });
+  } finally {
+    window.destroy();
+  }
+};
+
+ipcMain.handle('reports:templates', () => loadReportTemplates(activeFlavorDir));
+ipcMain.handle('reports:list', () => listReports(reportsDir));
+ipcMain.handle('reports:get', (_event, id: unknown) =>
+  typeof id === 'string' ? getReport(reportsDir, id) : null
+);
+ipcMain.handle('reports:save', (_event, report: unknown) => saveReport(reportsDir, report));
+ipcMain.handle('reports:delete', (_event, id: unknown) => {
+  if (typeof id === 'string') deleteReport(reportsDir, id);
+});
+ipcMain.handle('reports:export', async (event, id: unknown, format: unknown) => {
+  if (typeof id !== 'string' || (format !== 'docx' && format !== 'pdf')) {
+    throw new Error('Invalid export request');
+  }
+  const report = getReport(reportsDir, id);
+  if (!report) throw new Error('Report not found');
+  const owner = BrowserWindow.fromWebContents(event.sender);
+  const options = {
+    defaultPath: `${safeFileName(report.title)}.${format}`,
+    filters: [
+      format === 'docx'
+        ? { name: 'Word document', extensions: ['docx'] }
+        : { name: 'PDF', extensions: ['pdf'] },
+    ],
+  };
+  const choice = owner
+    ? await dialog.showSaveDialog(owner, options)
+    : await dialog.showSaveDialog(options);
+  if (choice.canceled || !choice.filePath) return null;
+  const template = loadReportTemplates(activeFlavorDir).find(
+    (entry) => entry.id === report.templateId
+  );
+  const data =
+    format === 'docx'
+      ? await reportToDocx(report, readWordTemplate(activeFlavorDir, template))
+      : await renderPdf(reportToHtml(report));
+  await fsSync.promises.writeFile(choice.filePath, data);
+  return choice.filePath;
 });
 
 ipcMain.handle('client-certificates:status', async (): Promise<ClientCertificateStatus> => {

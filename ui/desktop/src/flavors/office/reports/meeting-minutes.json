@@ -1,0 +1,13 @@
+{
+  "id": "meeting-minutes",
+  "name": "Meeting minutes",
+  "description": "Decisions and actions from a meeting, in a standard layout.",
+  "instructions": "Record decisions and actions, not a transcript. Attribute decisions to the meeting, not to individuals, unless the user says otherwise. Every action needs an owner and a due date; use [TBC] when either is missing.",
+  "sections": [
+    { "heading": "Details", "guidance": "Meeting name, date, chair and attendees." },
+    { "heading": "Purpose", "guidance": "One sentence." },
+    { "heading": "Discussion", "guidance": "Key points per agenda item, briefly." },
+    { "heading": "Decisions", "guidance": "Numbered list of what was agreed." },
+    { "heading": "Actions", "guidance": "Table with action, owner and due date." }
+  ]
+}

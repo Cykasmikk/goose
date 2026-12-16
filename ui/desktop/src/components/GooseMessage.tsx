@@ -19,6 +19,8 @@ import {
 import ToolCallConfirmation from './ToolCallConfirmation';
 import ElicitationRequest from './ElicitationRequest';
 import MessageCopyLink from './MessageCopyLink';
+import SaveToReportsLink from './SaveToReportsLink';
+import { getFlavorUi } from '../flavorUi';
 import MessageUsageStats from './MessageUsageStats';
 import { getTextDirection } from '../utils/textDirection';
 import { cn } from '../utils';
@@ -65,6 +67,10 @@ function GooseMessage({
   submitElicitationResponse,
 }: GooseMessageProps) {
   const contentRef = useRef<HTMLDivElement | null>(null);
+  const reportsEnabled = useMemo(
+    () => getFlavorUi().navigation?.items?.includes('reports') === true,
+    []
+  );
 
   const outputTokenLimitReached = message.metadata.outputTokenLimitReached === true;
   const isOutputTokenLimitFallback =
@@ -160,8 +166,9 @@ function GooseMessage({
                   </div>
                 )}
                 {displayText.trim() && !isStreaming && (
-                  <div className="absolute left-0 pt-1">
+                  <div className="absolute left-0 pt-1 flex items-center gap-4">
                     <MessageCopyLink text={displayText} contentRef={contentRef} />
+                    {reportsEnabled && <SaveToReportsLink text={displayText} />}
                   </div>
                 )}
                 {!isStreaming && hasMessageDetails && (
