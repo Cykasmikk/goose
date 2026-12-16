@@ -28,6 +28,8 @@ import os from 'node:os';
 import { execFileSync, spawn, execFile } from 'child_process';
 import { connectRemoteBackend } from './remoteBackends';
 import { applyFlavor } from './flavors';
+import { deleteUserPersona, listPersonas, saveUserPersona } from './personaStore';
+import { isOfflineDeployment, isTelemetryForcedOff } from './offline';
 import { isThemeId } from './theme/theme-tokens';
 import { closeBackendProbe } from './backendProbe';
 import {
@@ -84,6 +86,9 @@ import { getWindowIconFilename } from './utils/windowIcon';
 const windowIconPath = path.join(__dirname, '../images', getWindowIconFilename(process.platform));
 
 function shouldSetupUpdater(): boolean {
+  if (isOfflineDeployment(process.env)) {
+    return false;
+  }
   // Setup updater if either the flag is enabled OR dev updates are enabled
   return UPDATES_ENABLED || process.env.ENABLE_DEV_UPDATES === 'true';
 }
@@ -490,6 +495,21 @@ app.on('select-client-certificate', (event, _webContents, url, certificates, cal
     `[Main] Sending client certificate "${decision.certificate.subjectName}" to ${url}: ${decision.reason}`
   );
   callback(decision.certificate);
+});
+
+const activeFlavorDir = activeFlavor ? path.join(flavorBundleDir, activeFlavor.flavor.id) : null;
+const userPersonasFile = path.join(
+  activeFlavor?.pathRoot ?? app.getPath('userData'),
+  'personas.json'
+);
+
+ipcMain.handle('personas:list', () => listPersonas(activeFlavorDir, userPersonasFile));
+ipcMain.handle('personas:save', (_event, persona: unknown) =>
+  saveUserPersona(activeFlavorDir, userPersonasFile, persona)
+);
+ipcMain.handle('personas:delete', (_event, id: unknown) => {
+  if (typeof id !== 'string') throw new Error('Invalid persona id');
+  return deleteUserPersona(activeFlavorDir, userPersonasFile, id);
 });
 
 ipcMain.handle('client-certificates:status', async (): Promise<ClientCertificateStatus> => {
@@ -1048,6 +1068,9 @@ let appConfig = {
   GOOSE_LOCALE: process.env.GOOSE_LOCALE || undefined,
   // If GOOSE_ALLOWLIST_WARNING env var is not set, defaults to false (strict blocking mode)
   GOOSE_ALLOWLIST_WARNING: process.env.GOOSE_ALLOWLIST_WARNING === 'true',
+  GOOSE_OFFLINE: isOfflineDeployment(process.env),
+  GOOSE_FLAVOR_UI: activeFlavor?.flavor.ui ?? null,
+  GOOSE_TELEMETRY_OFF: isTelemetryForcedOff(process.env),
 };
 
 const windowMap = new Map<number, BrowserWindow>();

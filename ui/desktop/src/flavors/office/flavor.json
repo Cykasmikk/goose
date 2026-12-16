@@ -5,13 +5,62 @@
   "version": "1.0.0",
   "theme": "patina-neon",
   "env": {
-    "GOOSE_DISABLE_TELEMETRY": "1"
+    "GOOSE_OFFLINE": "1",
+    "GOOSE_TELEMETRY_OFF": "1"
   },
   "extensions": {
-    "developer": { "enabled": false },
-    "computercontroller": { "enabled": false },
-    "autovisualiser": { "enabled": false },
-    "memory": { "enabled": true },
-    "tutorial": { "enabled": false }
+    "developer": {
+      "enabled": false
+    },
+    "computercontroller": {
+      "enabled": false
+    },
+    "autovisualiser": {
+      "enabled": false
+    },
+    "memory": {
+      "enabled": true
+    },
+    "tutorial": {
+      "enabled": false
+    }
+  },
+  "ui": {
+    "navigation": {
+      "items": [
+        "home",
+        "personas",
+        "reports",
+        "recipes",
+        "skills",
+        "extensions",
+        "apps",
+        "sessions"
+      ],
+      "labels": {
+        "recipes": "Tasks",
+        "sessions": "History"
+      }
+    },
+    "settings": {
+      "hiddenSections": [
+        "models",
+        "local-inference",
+        "chat",
+        "sharing",
+        "prompts"
+      ]
+    },
+    "lockModel": true,
+    "models": [
+      {
+        "provider": "gateway",
+        "model": "example-model",
+        "label": "Replace with your gateway models",
+        "tools": true,
+        "vision": false,
+        "browser": false
+      }
+    ]
   }
 }

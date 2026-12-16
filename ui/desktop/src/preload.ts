@@ -1,6 +1,7 @@
 import Electron, { contextBridge, ipcRenderer, webUtils } from 'electron';
 import type { AcpConnectionInfo } from './gooseServeLeaseRegistry';
 import type { ClientCertificateStatus } from './keystoreCertificates';
+import type { Persona, PersonaEntry } from './personas';
 import { Recipe } from './recipe';
 import type { GooseApp } from './types/apps';
 import type { StartRecipePayload } from './types/recipeDeepLink';
@@ -136,6 +137,9 @@ type ElectronAPI = {
   getSetting: <K extends SettingKey>(key: K) => Promise<Settings[K]>;
   setSetting: <K extends SettingKey>(key: K, value: Settings[K]) => Promise<void>;
   getClientCertificateStatus: () => Promise<ClientCertificateStatus>;
+  listPersonas: () => Promise<PersonaEntry[]>;
+  savePersona: (persona: Persona) => Promise<PersonaEntry[]>;
+  deletePersona: (id: string) => Promise<PersonaEntry[]>;
   getSecretKey: () => Promise<string | null>;
   getAcpUrl: () => Promise<string | null>;
   getAcpConnectionInfo: () => Promise<AcpConnectionInfo | null>;
@@ -238,6 +242,9 @@ const electronAPI: ElectronAPI = {
   setDockIcon: (show: boolean) => ipcRenderer.invoke('set-dock-icon', show),
   getDockIconState: () => ipcRenderer.invoke('get-dock-icon-state'),
   getClientCertificateStatus: () => ipcRenderer.invoke('client-certificates:status'),
+  listPersonas: () => ipcRenderer.invoke('personas:list'),
+  savePersona: (persona: Persona) => ipcRenderer.invoke('personas:save', persona),
+  deletePersona: (id: string) => ipcRenderer.invoke('personas:delete', id),
   getSetting: async <K extends SettingKey>(key: K): Promise<Settings[K]> => {
     try {
       // Check for localStorage value first (lazy migration)

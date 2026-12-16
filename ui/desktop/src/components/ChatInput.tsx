@@ -1,4 +1,5 @@
 import React, { useRef, useState, useEffect, useMemo, useCallback } from 'react';
+import { getFlavorUi } from '../flavorUi';
 import { ArrowUp, Bug } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from './ui/Tooltip';
 import { Button } from './ui/button';
@@ -71,10 +72,7 @@ interface PastedImage {
   error?: string;
 }
 
-type ChatInputLiveVoice = Pick<
-  LiveVoiceController,
-  'phase' | 'muted' | 'stop' | 'toggleMute'
-> & {
+type ChatInputLiveVoice = Pick<LiveVoiceController, 'phase' | 'muted' | 'stop' | 'toggleMute'> & {
   availability: LiveVoiceAvailabilityResponse_unstable | null;
   activeInAnotherSession: boolean;
   start: () => Promise<void>;
@@ -242,6 +240,7 @@ export default function ChatInput({
   appendQuote,
   onAppendQuoteConsumed,
 }: ChatInputProps) {
+  const isModelLockedByFlavor = useMemo(() => getFlavorUi().lockModel === true, []);
   const [_value, setValue] = useState(initialValue);
   const [displayValue, setDisplayValue] = useState(initialValue); // For immediate visual feedback
   const [isFocused, setIsFocused] = useState(false);
@@ -1683,7 +1682,7 @@ export default function ChatInput({
               latestInference={latestInference}
               onModelChanged={setModelOverride}
               sessionLoaded={sessionLoaded}
-              disabled={isSubmissionBusy || queueProcessingBlocked}
+              disabled={isSubmissionBusy || queueProcessingBlocked || isModelLockedByFlavor}
             />
           </div>
         </Tooltip>

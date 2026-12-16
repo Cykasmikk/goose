@@ -228,3 +228,11 @@ html[data-living] h2 {
   font-family: 'Grenze', var(--font-sans);
   font-weight: 500;
 }
+
+html[data-theme^='patina-'] body {
+  font-family: var(--font-sans);
+}
+
+html[data-theme^='patina-'] :is(code, pre, kbd, samp) {
+  font-family: var(--font-mono);
+}

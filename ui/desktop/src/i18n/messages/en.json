@@ -2546,8 +2546,14 @@
   "navigation.itemHome": {
     "defaultMessage": "New Chat"
   },
+  "navigation.itemPersonas": {
+    "defaultMessage": "Personas"
+  },
   "navigation.itemRecipes": {
     "defaultMessage": "Recipes"
+  },
+  "navigation.itemReports": {
+    "defaultMessage": "Reports"
   },
   "navigation.itemScheduler": {
     "defaultMessage": "Scheduler"
@@ -2782,6 +2788,63 @@
   },
   "permissionSetting.permissionRulesDescription": {
     "defaultMessage": "Hidden instructions that will be passed to the provider to help direct and add context to your responses."
+  },
+  "personas.cancel": {
+    "defaultMessage": "Cancel"
+  },
+  "personas.chat": {
+    "defaultMessage": "Chat"
+  },
+  "personas.delete": {
+    "defaultMessage": "Delete"
+  },
+  "personas.description": {
+    "defaultMessage": "Start a chat with an assistant set up for a particular job."
+  },
+  "personas.edit": {
+    "defaultMessage": "Edit"
+  },
+  "personas.editorTitleEdit": {
+    "defaultMessage": "Edit persona"
+  },
+  "personas.editorTitleNew": {
+    "defaultMessage": "New persona"
+  },
+  "personas.empty": {
+    "defaultMessage": "No personas yet. Create one to get started."
+  },
+  "personas.instructionsLabel": {
+    "defaultMessage": "Instructions: how it should behave, what it knows, what to avoid"
+  },
+  "personas.nameLabel": {
+    "defaultMessage": "Name"
+  },
+  "personas.new": {
+    "defaultMessage": "New persona"
+  },
+  "personas.roleLabel": {
+    "defaultMessage": "What it helps with"
+  },
+  "personas.save": {
+    "defaultMessage": "Save"
+  },
+  "personas.saveFailed": {
+    "defaultMessage": "Could not save the persona"
+  },
+  "personas.shared": {
+    "defaultMessage": "Shared"
+  },
+  "personas.startFailed": {
+    "defaultMessage": "Could not start the chat"
+  },
+  "personas.startersLabel": {
+    "defaultMessage": "Suggested openers, one per line"
+  },
+  "personas.title": {
+    "defaultMessage": "Personas"
+  },
+  "personas.yours": {
+    "defaultMessage": "Yours"
   },
   "privacyInfoModal.collectErrors": {
     "defaultMessage": "Error types (e.g., \"rate_limit\", \"auth\" - no details)"

@@ -29,6 +29,7 @@ export interface Flavor {
   theme?: string;
   env?: Record<string, string>;
   extensions?: Record<string, FlavorExtension>;
+  ui?: unknown;
 }
 
 export interface AppliedFlavor {

@@ -96,7 +96,7 @@ export default function TelemetrySettings() {
     loadTelemetryStatus();
   };
 
-  if (!TELEMETRY_UI_ENABLED) {
+  if (!TELEMETRY_UI_ENABLED || window.appConfig.get('GOOSE_TELEMETRY_OFF') === true) {
     return null;
   }
 

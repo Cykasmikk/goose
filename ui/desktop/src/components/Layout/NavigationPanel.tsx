@@ -6,6 +6,7 @@ import { useNavigationContext } from './NavigationContext';
 import { useConfig } from '../ConfigContext';
 import { useNavigationSessions } from '../../hooks/useNavigationSessions';
 import {
+  DEFAULT_NAV_ITEM_IDS,
   NAV_ITEMS,
   SETTINGS_NAV_ITEM,
   getNavItemLabel,
@@ -18,6 +19,7 @@ import { acpRenameSession, type SessionListItem } from '../../acp/sessions';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/Tooltip';
 import { formatMessageTimestamp } from '../../utils/timeUtils';
 import { cn } from '../../utils';
+import { arrangeNavItems, getFlavorUi } from '../../flavorUi';
 import type { ProjectGroup } from '../../utils/projectSessions';
 import { defineMessages, useIntl } from '../../i18n';
 
@@ -249,7 +251,7 @@ export const Navigation: React.FC<{
   const appsExtensionEnabled = !!extensionsList.find((ext) => ext.name === 'apps')?.enabled;
 
   const visibleItems = useMemo<NavItem[]>(() => {
-    return NAV_ITEMS.filter((item) => {
+    return arrangeNavItems(NAV_ITEMS, DEFAULT_NAV_ITEM_IDS, getFlavorUi()).filter((item) => {
       if (item.path === '/apps') return appsExtensionEnabled;
       return true;
     });

@@ -44,7 +44,7 @@ export default function TelemetryConsentPrompt() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
-    if (!TELEMETRY_UI_ENABLED) return;
+    if (!TELEMETRY_UI_ENABLED || window.appConfig.get('GOOSE_TELEMETRY_OFF') === true) return;
 
     (async () => {
       try {

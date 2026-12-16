@@ -18,7 +18,8 @@ import {
   HardDrive,
   KeyRound,
 } from 'lucide-react';
-import { useState, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { getFlavorUi, isSettingsSectionVisible, SETTINGS_SECTIONS } from '../../flavorUi';
 import ChatSettingsSection from './chat/ChatSettingsSection';
 import KeyboardShortcutsSection from './keyboard/KeyboardShortcutsSection';
 import AuthSettingsSection from './auth/AuthSettingsSection';
@@ -88,7 +89,16 @@ export default function SettingsView({
   setView: (view: View, viewOptions?: ViewOptions) => void;
   viewOptions: SettingsViewOptions;
 }) {
-  const [activeTab, setActiveTab] = useState('models');
+  const flavorUi = useMemo(() => getFlavorUi(), []);
+  const showSection = useCallback(
+    (section: string) => isSettingsSectionVisible(section, flavorUi),
+    [flavorUi]
+  );
+  const [activeTab, setActiveTab] = useState<string>(
+    () =>
+      SETTINGS_SECTIONS.find((section) => section !== 'local-inference' && showSection(section)) ??
+      'app'
+  );
   const hasTrackedInitialTab = useRef(false);
   const { localInference } = useFeatures();
   const { navWidth } = useNavigationContext();
@@ -131,18 +141,22 @@ export default function SettingsView({
       };
 
       const targetTab = sectionToTab[viewOptions.section];
-      if (targetTab && (targetTab !== 'local-inference' || localInference)) {
+      if (
+        targetTab &&
+        showSection(targetTab) &&
+        (targetTab !== 'local-inference' || localInference)
+      ) {
         setActiveTab(targetTab);
       }
     }
-  }, [viewOptions.section, localInference]);
+  }, [viewOptions.section, localInference, showSection]);
 
   // Reset active tab if local-inference becomes unavailable
   useEffect(() => {
     if (!localInference && activeTab === 'local-inference') {
-      setActiveTab('models');
+      setActiveTab(SETTINGS_SECTIONS.find((section) => showSection(section)) ?? 'app');
     }
-  }, [localInference, activeTab]);
+  }, [localInference, activeTab, showSection]);
 
   useEffect(() => {
     if (!hasTrackedInitialTab.current) {
@@ -187,15 +201,17 @@ export default function SettingsView({
               />
             </div>
             <TabsList className="w-full flex-col items-stretch gap-0.5 bg-transparent px-2 py-0">
-              <TabsTrigger
-                value="models"
-                className={settingsTabClass}
-                data-testid="settings-models-tab"
-              >
-                <Bot className="h-5 w-5 text-text-secondary" />
-                {intl.formatMessage(i18n.tabModels)}
-              </TabsTrigger>
-              {localInference && (
+              {showSection('models') && (
+                <TabsTrigger
+                  value="models"
+                  className={settingsTabClass}
+                  data-testid="settings-models-tab"
+                >
+                  <Bot className="h-5 w-5 text-text-secondary" />
+                  {intl.formatMessage(i18n.tabModels)}
+                </TabsTrigger>
+              )}
+              {localInference && showSection('local-inference') && (
                 <TabsTrigger
                   value="local-inference"
                   className={settingsTabClass}
@@ -205,50 +221,66 @@ export default function SettingsView({
                   {intl.formatMessage(i18n.tabLocalInference)}
                 </TabsTrigger>
               )}
-              <TabsTrigger
-                value="chat"
-                className={settingsTabClass}
-                data-testid="settings-chat-tab"
-              >
-                <MessageSquare className="h-5 w-5 text-text-secondary" />
-                {intl.formatMessage(i18n.tabChat)}
-              </TabsTrigger>
-              <TabsTrigger
-                value="sharing"
-                className={settingsTabClass}
-                data-testid="settings-sharing-tab"
-              >
-                <Share2 className="h-5 w-5 text-text-secondary" />
-                {intl.formatMessage(i18n.tabAgent)}
-              </TabsTrigger>
-              <TabsTrigger
-                value="prompts"
-                className={settingsTabClass}
-                data-testid="settings-prompts-tab"
-              >
-                <FileText className="h-5 w-5 text-text-secondary" />
-                {intl.formatMessage(i18n.tabPrompts)}
-              </TabsTrigger>
-              <TabsTrigger
-                value="keyboard"
-                className={settingsTabClass}
-                data-testid="settings-keyboard-tab"
-              >
-                <Keyboard className="h-5 w-5 text-text-secondary" />
-                {intl.formatMessage(i18n.tabKeyboard)}
-              </TabsTrigger>
-              <TabsTrigger
-                value="auth"
-                className={settingsTabClass}
-                data-testid="settings-auth-tab"
-              >
-                <KeyRound className="h-5 w-5 text-text-secondary" />
-                {intl.formatMessage(i18n.tabAuth)}
-              </TabsTrigger>
-              <TabsTrigger value="app" className={settingsTabClass} data-testid="settings-app-tab">
-                <Monitor className="h-5 w-5 text-text-secondary" />
-                {intl.formatMessage(i18n.tabApp)}
-              </TabsTrigger>
+              {showSection('chat') && (
+                <TabsTrigger
+                  value="chat"
+                  className={settingsTabClass}
+                  data-testid="settings-chat-tab"
+                >
+                  <MessageSquare className="h-5 w-5 text-text-secondary" />
+                  {intl.formatMessage(i18n.tabChat)}
+                </TabsTrigger>
+              )}
+              {showSection('sharing') && (
+                <TabsTrigger
+                  value="sharing"
+                  className={settingsTabClass}
+                  data-testid="settings-sharing-tab"
+                >
+                  <Share2 className="h-5 w-5 text-text-secondary" />
+                  {intl.formatMessage(i18n.tabAgent)}
+                </TabsTrigger>
+              )}
+              {showSection('prompts') && (
+                <TabsTrigger
+                  value="prompts"
+                  className={settingsTabClass}
+                  data-testid="settings-prompts-tab"
+                >
+                  <FileText className="h-5 w-5 text-text-secondary" />
+                  {intl.formatMessage(i18n.tabPrompts)}
+                </TabsTrigger>
+              )}
+              {showSection('keyboard') && (
+                <TabsTrigger
+                  value="keyboard"
+                  className={settingsTabClass}
+                  data-testid="settings-keyboard-tab"
+                >
+                  <Keyboard className="h-5 w-5 text-text-secondary" />
+                  {intl.formatMessage(i18n.tabKeyboard)}
+                </TabsTrigger>
+              )}
+              {showSection('auth') && (
+                <TabsTrigger
+                  value="auth"
+                  className={settingsTabClass}
+                  data-testid="settings-auth-tab"
+                >
+                  <KeyRound className="h-5 w-5 text-text-secondary" />
+                  {intl.formatMessage(i18n.tabAuth)}
+                </TabsTrigger>
+              )}
+              {showSection('app') && (
+                <TabsTrigger
+                  value="app"
+                  className={settingsTabClass}
+                  data-testid="settings-app-tab"
+                >
+                  <Monitor className="h-5 w-5 text-text-secondary" />
+                  {intl.formatMessage(i18n.tabApp)}
+                </TabsTrigger>
+              )}
             </TabsList>
           </aside>
         </div>
@@ -262,14 +294,16 @@ export default function SettingsView({
 
           <ScrollArea className="min-h-0 flex-1 px-12">
             <div className="mx-auto max-w-5xl pb-10">
-              <TabsContent
-                value="models"
-                className="mt-0 focus-visible:outline-none focus-visible:ring-0"
-              >
-                <ModelsSection setView={setView} />
-              </TabsContent>
+              {showSection('models') && (
+                <TabsContent
+                  value="models"
+                  className="mt-0 focus-visible:outline-none focus-visible:ring-0"
+                >
+                  <ModelsSection setView={setView} />
+                </TabsContent>
+              )}
 
-              {localInference && (
+              {localInference && showSection('local-inference') && (
                 <TabsContent
                   value="local-inference"
                   className="mt-0 focus-visible:outline-none focus-visible:ring-0"
@@ -278,54 +312,66 @@ export default function SettingsView({
                 </TabsContent>
               )}
 
-              <TabsContent
-                value="chat"
-                className="mt-0 focus-visible:outline-none focus-visible:ring-0"
-              >
-                <ChatSettingsSection />
-              </TabsContent>
+              {showSection('chat') && (
+                <TabsContent
+                  value="chat"
+                  className="mt-0 focus-visible:outline-none focus-visible:ring-0"
+                >
+                  <ChatSettingsSection />
+                </TabsContent>
+              )}
 
-              <TabsContent
-                value="sharing"
-                className="mt-0 focus-visible:outline-none focus-visible:ring-0"
-              >
-                <div className="space-y-4 pb-8">
-                  <AgentLoopSettings />
-                  <ExternalBackendSection />
-                </div>
-              </TabsContent>
+              {showSection('sharing') && (
+                <TabsContent
+                  value="sharing"
+                  className="mt-0 focus-visible:outline-none focus-visible:ring-0"
+                >
+                  <div className="space-y-4 pb-8">
+                    <AgentLoopSettings />
+                    <ExternalBackendSection />
+                  </div>
+                </TabsContent>
+              )}
 
-              <TabsContent
-                value="prompts"
-                className="mt-0 focus-visible:outline-none focus-visible:ring-0"
-              >
-                <PromptsSettingsSection />
-              </TabsContent>
+              {showSection('prompts') && (
+                <TabsContent
+                  value="prompts"
+                  className="mt-0 focus-visible:outline-none focus-visible:ring-0"
+                >
+                  <PromptsSettingsSection />
+                </TabsContent>
+              )}
 
-              <TabsContent
-                value="keyboard"
-                className="mt-0 focus-visible:outline-none focus-visible:ring-0"
-              >
-                <KeyboardShortcutsSection />
-              </TabsContent>
+              {showSection('keyboard') && (
+                <TabsContent
+                  value="keyboard"
+                  className="mt-0 focus-visible:outline-none focus-visible:ring-0"
+                >
+                  <KeyboardShortcutsSection />
+                </TabsContent>
+              )}
 
-              <TabsContent
-                value="auth"
-                className="mt-0 focus-visible:outline-none focus-visible:ring-0"
-              >
-                <ClientCertificateSection />
-                <AuthSettingsSection />
-              </TabsContent>
+              {showSection('auth') && (
+                <TabsContent
+                  value="auth"
+                  className="mt-0 focus-visible:outline-none focus-visible:ring-0"
+                >
+                  <ClientCertificateSection />
+                  {!flavorUi.lockModel && <AuthSettingsSection />}
+                </TabsContent>
+              )}
 
-              <TabsContent
-                value="app"
-                className="mt-0 focus-visible:outline-none focus-visible:ring-0"
-              >
-                <div className="space-y-8">
-                  {CONFIGURATION_ENABLED && <ConfigSettings />}
-                  <AppSettingsSection scrollToSection={viewOptions.section} />
-                </div>
-              </TabsContent>
+              {showSection('app') && (
+                <TabsContent
+                  value="app"
+                  className="mt-0 focus-visible:outline-none focus-visible:ring-0"
+                >
+                  <div className="space-y-8">
+                    {CONFIGURATION_ENABLED && <ConfigSettings />}
+                    <AppSettingsSection scrollToSection={viewOptions.section} />
+                  </div>
+                </TabsContent>
+              )}
             </div>
           </ScrollArea>
         </main>

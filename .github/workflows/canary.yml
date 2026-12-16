@@ -147,8 +147,8 @@ jobs:
         run: |
           set -euo pipefail
           unzip -q dist/Goose-win32-x64.zip -d portable
-          resources=$(dirname "$(find portable -name app.asar -path '*resources*' | head -1)")
-          cp -r "$resources" packaging/npm/resources
+          app_dir=$(dirname "$(find portable -name Goose.exe | head -1)")
+          cp -r "$app_dir" packaging/npm/app
           base=$(jq -r .version ui/desktop/package.json)
           cd packaging/npm
           npm version --no-git-tag-version "${base}-patina.${{ github.run_number }}"
