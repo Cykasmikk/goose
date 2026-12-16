@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
+  clientCertificatePreferences,
   clientCertificatePreferencesFromEnv,
+  isClientCertificateSettings,
   normalizeCertificateFingerprint,
   selectClientCertificate,
   type OfferedCertificate,
@@ -102,5 +104,43 @@ describe('selectClientCertificate', () => {
       clientCertificatePreferencesFromEnv({}, null)
     );
     expect(decision.kind).toBe('none');
+  });
+});
+
+describe('clientCertificatePreferences', () => {
+  it('lets settings override environment filters and adds extra hosts', () => {
+    const preferences = clientCertificatePreferences(
+      { GOOSE_CLIENT_CERT_SUBJECT: 'env-subject', GOOSE_CLIENT_CERT_ISSUER: 'Env CA' },
+      { fingerprint: 'AB:CD', subject: ' ', extraHosts: ['Gateway.Example.'] },
+      'backend.example'
+    );
+    expect(preferences).toEqual({
+      hosts: ['backend.example', 'gateway.example'],
+      fingerprint: 'AB:CD',
+      subject: 'env-subject',
+      issuer: 'Env CA',
+    });
+  });
+
+  it('falls back to the environment when no settings are stored', () => {
+    expect(
+      clientCertificatePreferences({ GOOSE_CLIENT_CERT_HOSTS: 'a.example' }, undefined, null)
+    ).toEqual({
+      hosts: ['a.example'],
+      fingerprint: undefined,
+      subject: undefined,
+      issuer: undefined,
+    });
+  });
+});
+
+describe('isClientCertificateSettings', () => {
+  it('accepts well formed settings and rejects anything else', () => {
+    expect(isClientCertificateSettings({ extraHosts: [] })).toBe(true);
+    expect(isClientCertificateSettings({ fingerprint: 'AB', extraHosts: ['h'] })).toBe(true);
+    expect(isClientCertificateSettings({ extraHosts: 'h' })).toBe(false);
+    expect(isClientCertificateSettings({ fingerprint: 5, extraHosts: [] })).toBe(false);
+    expect(isClientCertificateSettings(null)).toBe(false);
+    expect(isClientCertificateSettings([])).toBe(false);
   });
 });

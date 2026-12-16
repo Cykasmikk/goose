@@ -54,6 +54,58 @@ export const normalizeCertificateFingerprint = (fingerprint: string): string => 
     .toUpperCase();
 };
 
+export interface ClientCertificateSettings {
+  fingerprint?: string;
+  subject?: string;
+  issuer?: string;
+  extraHosts: string[];
+}
+
+export const defaultClientCertificateSettings: ClientCertificateSettings = { extraHosts: [] };
+
+// Settings chosen in the app take precedence over environment variables, which
+// remain the way an administrator or flavour sets defaults.
+export const clientCertificatePreferences = (
+  env: Record<string, string | undefined>,
+  settings: ClientCertificateSettings | undefined,
+  backendHost: string | null
+): ClientCertificatePreferences => {
+  const fromEnv = clientCertificatePreferencesFromEnv(env, backendHost);
+  if (!settings) {
+    return fromEnv;
+  }
+  const hosts = new Set(fromEnv.hosts);
+  for (const host of settings.extraHosts ?? []) {
+    if (host.trim()) {
+      hosts.add(normalizeHost(host));
+    }
+  }
+  return {
+    hosts: [...hosts],
+    fingerprint: clean(settings.fingerprint) ?? fromEnv.fingerprint,
+    subject: clean(settings.subject) ?? fromEnv.subject,
+    issuer: clean(settings.issuer) ?? fromEnv.issuer,
+  };
+};
+
+const optionalString = (value: unknown): boolean =>
+  value === undefined || (typeof value === 'string' && value.length <= 1024);
+
+export const isClientCertificateSettings = (value: unknown): value is ClientCertificateSettings => {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    return false;
+  }
+  const candidate = value as Record<string, unknown>;
+  return (
+    optionalString(candidate.fingerprint) &&
+    optionalString(candidate.subject) &&
+    optionalString(candidate.issuer) &&
+    Array.isArray(candidate.extraHosts) &&
+    candidate.extraHosts.length <= 64 &&
+    candidate.extraHosts.every((host) => typeof host === 'string' && host.length <= 253)
+  );
+};
+
 export const clientCertificatePreferencesFromEnv = (
   env: Record<string, string | undefined>,
   backendHost: string | null

@@ -245,6 +245,84 @@
   "chatSettings.responseStylesTitle": {
     "defaultMessage": "Response Styles"
   },
+  "clientCertificate.advanced": {
+    "defaultMessage": "Advanced"
+  },
+  "clientCertificate.automatic": {
+    "defaultMessage": "Automatic"
+  },
+  "clientCertificate.automaticDetail": {
+    "defaultMessage": "Send the first certificate the server accepts."
+  },
+  "clientCertificate.backendHost": {
+    "defaultMessage": "Sent only to: {hosts}"
+  },
+  "clientCertificate.description": {
+    "defaultMessage": "Choose which certificate from your Windows certificate store goose presents to your backend."
+  },
+  "clientCertificate.expired": {
+    "defaultMessage": "Expired"
+  },
+  "clientCertificate.expires": {
+    "defaultMessage": "Expires {date}"
+  },
+  "clientCertificate.hostsLabel": {
+    "defaultMessage": "Extra hosts that may receive the certificate (comma separated)"
+  },
+  "clientCertificate.issuedBy": {
+    "defaultMessage": "Issued by {issuer}"
+  },
+  "clientCertificate.issuerLabel": {
+    "defaultMessage": "Issuer contains (for example your CA name)"
+  },
+  "clientCertificate.loading": {
+    "defaultMessage": "Reading certificate store..."
+  },
+  "clientCertificate.noCertificates": {
+    "defaultMessage": "No personal certificates with a private key were found."
+  },
+  "clientCertificate.noHosts": {
+    "defaultMessage": "No backend is configured yet, so no certificate is sent. Add a host below or set an external backend."
+  },
+  "clientCertificate.notClientAuth": {
+    "defaultMessage": "Not for client sign-in"
+  },
+  "clientCertificate.notSent": {
+    "defaultMessage": "No certificate sent"
+  },
+  "clientCertificate.recent": {
+    "defaultMessage": "Recent handshakes"
+  },
+  "clientCertificate.refresh": {
+    "defaultMessage": "Refresh"
+  },
+  "clientCertificate.restartNote": {
+    "defaultMessage": "Changes apply to new connections. Restart goose if a connection was already made with another certificate."
+  },
+  "clientCertificate.save": {
+    "defaultMessage": "Save"
+  },
+  "clientCertificate.saveFailed": {
+    "defaultMessage": "Could not save client certificate settings"
+  },
+  "clientCertificate.saved": {
+    "defaultMessage": "Client certificate settings saved"
+  },
+  "clientCertificate.sent": {
+    "defaultMessage": "Sent {subject}"
+  },
+  "clientCertificate.storeError": {
+    "defaultMessage": "Could not read the certificate store: {error}"
+  },
+  "clientCertificate.subjectLabel": {
+    "defaultMessage": "Subject contains (used when no certificate is picked above)"
+  },
+  "clientCertificate.title": {
+    "defaultMessage": "Client Certificate (mTLS)"
+  },
+  "clientCertificate.unsupported": {
+    "defaultMessage": "Listing the certificate store is only available on Windows. Certificates your backend asked for appear under Recent handshakes."
+  },
   "configSettings.configReset": {
     "defaultMessage": "Configuration Reset"
   },
@@ -4678,6 +4756,9 @@
   },
   "themeSelector.light": {
     "defaultMessage": "Light"
+  },
+  "themeSelector.patina": {
+    "defaultMessage": "Patina"
   },
   "themeSelector.system": {
     "defaultMessage": "System"

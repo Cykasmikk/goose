@@ -1,5 +1,6 @@
 import Electron, { contextBridge, ipcRenderer, webUtils } from 'electron';
 import type { AcpConnectionInfo } from './gooseServeLeaseRegistry';
+import type { ClientCertificateStatus } from './keystoreCertificates';
 import { Recipe } from './recipe';
 import type { GooseApp } from './types/apps';
 import type { StartRecipePayload } from './types/recipeDeepLink';
@@ -134,6 +135,7 @@ type ElectronAPI = {
   getDockIconState: () => Promise<boolean>;
   getSetting: <K extends SettingKey>(key: K) => Promise<Settings[K]>;
   setSetting: <K extends SettingKey>(key: K, value: Settings[K]) => Promise<void>;
+  getClientCertificateStatus: () => Promise<ClientCertificateStatus>;
   getSecretKey: () => Promise<string | null>;
   getAcpUrl: () => Promise<string | null>;
   getAcpConnectionInfo: () => Promise<AcpConnectionInfo | null>;
@@ -235,6 +237,7 @@ const electronAPI: ElectronAPI = {
   getMenuBarIconState: () => ipcRenderer.invoke('get-menu-bar-icon-state'),
   setDockIcon: (show: boolean) => ipcRenderer.invoke('set-dock-icon', show),
   getDockIconState: () => ipcRenderer.invoke('get-dock-icon-state'),
+  getClientCertificateStatus: () => ipcRenderer.invoke('client-certificates:status'),
   getSetting: async <K extends SettingKey>(key: K): Promise<Settings[K]> => {
     try {
       // Check for localStorage value first (lazy migration)

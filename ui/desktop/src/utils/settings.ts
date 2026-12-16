@@ -1,4 +1,8 @@
 import { DEFAULT_THEME_ID, type ThemeId } from '../theme/theme-tokens';
+import {
+  defaultClientCertificateSettings,
+  type ClientCertificateSettings,
+} from '../clientCertificateSelection';
 export type RecentModel = {
   provider: string;
   model: string;
@@ -47,6 +51,7 @@ export interface Settings {
   spellcheckEnabled: boolean;
   // Key is kept as `externalGoosed` for backward compat with persisted user settings.
   externalGoosed: ExternalBackendConfig;
+  clientCertificate: ClientCertificateSettings;
   globalShortcut?: string | null;
   keyboardShortcuts: KeyboardShortcuts;
 
@@ -91,6 +96,7 @@ export const defaultSettings: Settings = {
     url: '',
     secret: '',
   },
+  clientCertificate: defaultClientCertificateSettings,
 
   // UI preferences
   theme: DEFAULT_THEME_ID,

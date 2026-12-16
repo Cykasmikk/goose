@@ -31,9 +31,16 @@ import { applyFlavor } from './flavors';
 import { isThemeId } from './theme/theme-tokens';
 import { closeBackendProbe } from './backendProbe';
 import {
-  clientCertificatePreferencesFromEnv,
+  clientCertificatePreferences,
+  isClientCertificateSettings,
+  normalizeHost,
   selectClientCertificate,
 } from './clientCertificateSelection';
+import {
+  listKeystoreCertificates,
+  type ClientCertificateRequestRecord,
+  type ClientCertificateStatus,
+} from './keystoreCertificates';
 import { installBackendCertificateVerifiers } from './backendCertificateVerifier';
 import { configureProxy } from './proxy';
 import { startGooseServe } from './gooseServe';
@@ -259,6 +266,9 @@ function getSettings(): Settings {
         ...defaultSettings.keyboardShortcuts,
         ...(stored.keyboardShortcuts ?? {}),
       },
+      clientCertificate: isClientCertificateSettings(stored.clientCertificate)
+        ? stored.clientCertificate
+        : defaultSettings.clientCertificate,
     };
   }
   return defaultSettings;
@@ -434,13 +444,41 @@ const activeExternalBackendHost = (): string | null => {
   }
 };
 
+const recentClientCertificateRequests = new Map<string, ClientCertificateRequestRecord>();
+
+const currentClientCertificatePreferences = () =>
+  clientCertificatePreferences(
+    process.env,
+    getSettings().clientCertificate,
+    activeExternalBackendHost()
+  );
+
 app.on('select-client-certificate', (event, _webContents, url, certificates, callback) => {
   event.preventDefault();
   const decision = selectClientCertificate(
     url,
     certificates,
-    clientCertificatePreferencesFromEnv(process.env, activeExternalBackendHost())
+    currentClientCertificatePreferences()
   );
+
+  let host = url;
+  try {
+    host = normalizeHost(new URL(url).hostname);
+  } catch {
+    // keep the raw URL as the key
+  }
+  recentClientCertificateRequests.set(host, {
+    host,
+    at: new Date().toISOString(),
+    offered: certificates.map(({ subjectName, issuerName, fingerprint, validExpiry }) => ({
+      subjectName,
+      issuerName,
+      fingerprint,
+      notAfter: new Date(validExpiry * 1000).toISOString(),
+    })),
+    sent: decision.kind === 'send' ? decision.certificate.fingerprint : null,
+    reason: decision.reason,
+  });
 
   if (decision.kind === 'none') {
     log.warn(`[Main] No client certificate sent to ${url}: ${decision.reason}`);
@@ -452,6 +490,16 @@ app.on('select-client-certificate', (event, _webContents, url, certificates, cal
     `[Main] Sending client certificate "${decision.certificate.subjectName}" to ${url}: ${decision.reason}`
   );
   callback(decision.certificate);
+});
+
+ipcMain.handle('client-certificates:status', async (): Promise<ClientCertificateStatus> => {
+  const preferences = currentClientCertificatePreferences();
+  return {
+    backendHost: activeExternalBackendHost(),
+    hosts: preferences.hosts,
+    keystore: await listKeystoreCertificates(),
+    recentRequests: [...recentClientCertificateRequests.values()],
+  };
 });
 
 app.whenReady().then(() => {
@@ -1989,6 +2037,7 @@ const validSettingKeys: Set<string> = new Set([
   'enableNotifications',
   'spellcheckEnabled',
   'externalGoosed',
+  'clientCertificate',
   'globalShortcut',
   'keyboardShortcuts',
   'theme',
@@ -2011,6 +2060,11 @@ ipcMain.handle('set-setting', (_event, key: SettingKey, value: unknown) => {
 
   if (key === 'language' && !isValidLanguageSetting(value)) {
     console.error(`Invalid language setting rejected: ${String(value)}`);
+    return;
+  }
+
+  if (key === 'clientCertificate' && !isClientCertificateSettings(value)) {
+    console.error('Invalid client certificate setting rejected');
     return;
   }
 
