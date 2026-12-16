@@ -1,0 +1,23 @@
+{
+  "name": "goose-patina",
+  "version": "0.0.0",
+  "description": "Goose desktop with Patina, flavours and mTLS, runnable from npm or bun without an installer",
+  "license": "Apache-2.0",
+  "repository": "github:Cykasmikk/goose",
+  "bin": {
+    "goose-patina": "launch.js"
+  },
+  "files": [
+    "launch.js",
+    "resources"
+  ],
+  "os": [
+    "win32"
+  ],
+  "cpu": [
+    "x64"
+  ],
+  "dependencies": {
+    "electron": "45.4.1"
+  }
+}

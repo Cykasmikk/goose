@@ -126,6 +126,42 @@ jobs:
       signing: false
       windows_variant: cuda
 
+  # Published separately so the Windows downloads don't wait on the slow CUDA build.
+  publish-windows-downloads:
+    needs: [bundle-windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          sparse-checkout: |
+            packaging/npm
+            ui/desktop/package.json
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          pattern: Goose-win32-x64*
+          path: dist
+          merge-multiple: true
+      - name: Build the npm package
+        run: |
+          set -euo pipefail
+          unzip -q dist/Goose-win32-x64.zip -d portable
+          resources=$(dirname "$(find portable -name app.asar -path '*resources*' | head -1)")
+          cp -r "$resources" packaging/npm/resources
+          base=$(jq -r .version ui/desktop/package.json)
+          cd packaging/npm
+          npm version --no-git-tag-version "${base}-patina.${{ github.run_number }}"
+          npm pack
+          cp goose-patina-*.tgz ../../dist/goose-patina.tgz
+      - name: Publish to the installer release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release view installer >/dev/null 2>&1 || gh release create installer --title "Windows downloads" --notes "Unsigned Windows builds of this fork." --prerelease
+          gh release upload installer dist/Goose-win32-x64-setup.exe dist/goose-patina.tgz --clobber
+
   # ------------------------------------
   # 7) Create/Update GitHub Release
   # ------------------------------------

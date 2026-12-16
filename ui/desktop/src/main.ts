@@ -187,8 +187,14 @@ function translateMenuLabels(items: MenuItem[]): void {
   }
 }
 
-const flavorBundleDir = app.isPackaged
-  ? path.join(process.resourcesPath, 'flavors')
+// The npm launcher runs this app through the stock electron binary, so app.isPackaged is false
+// even though the bundled resources (goose binary, flavours, images) sit beside app.asar.
+const bundledResourcesPath = app.isPackaged
+  ? process.resourcesPath
+  : process.env.GOOSE_RESOURCES_PATH || undefined;
+
+const flavorBundleDir = bundledResourcesPath
+  ? path.join(bundledResourcesPath, 'flavors')
   : path.join(app.getAppPath(), 'src', 'flavors');
 
 const activeFlavor = (() => {
@@ -1216,8 +1222,8 @@ const createChat = async (
           GOOSE_PATH_ROOT: appConfig.GOOSE_PATH_ROOT as string | undefined,
         },
         loginShellPath,
-        isPackaged: app.isPackaged,
-        resourcesPath: app.isPackaged ? process.resourcesPath : undefined,
+        isPackaged: Boolean(bundledResourcesPath),
+        resourcesPath: bundledResourcesPath,
         logger: log,
         diagnosticsDir: STARTUP_LOGS_DIR,
         readinessFetch: net.fetch as unknown as typeof globalThis.fetch,
@@ -1348,7 +1354,7 @@ const createChat = async (
     gooseServeLease = null;
   }
 
-  if (!app.isPackaged) {
+  if (!bundledResourcesPath) {
     installExtension(REACT_DEVELOPER_TOOLS, {
       loadExtensionOptions: { allowFileAccess: true },
       session: mainWindow.webContents.session,
@@ -1667,7 +1673,7 @@ const createTray = () => {
   destroyTray();
 
   const possiblePaths = [
-    path.join(process.resourcesPath, 'images', 'iconTemplate.png'),
+    path.join(bundledResourcesPath ?? process.resourcesPath, 'images', 'iconTemplate.png'),
     path.join(process.cwd(), 'src', 'images', 'iconTemplate.png'),
     path.join(__dirname, '..', 'images', 'iconTemplate.png'),
     path.join(__dirname, 'images', 'iconTemplate.png'),
@@ -2488,7 +2494,7 @@ async function appMain() {
   await configureProxy(session.defaultSession, rendererSession);
 
   // Ensure Windows shims are available before any MCP processes are spawned
-  await ensureWinShims();
+  await ensureWinShims(bundledResourcesPath ?? process.resourcesPath);
 
   registerUpdateIpcHandlers();
 
