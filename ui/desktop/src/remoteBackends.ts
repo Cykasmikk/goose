@@ -123,7 +123,7 @@ const CLIENT_AUTH_PATTERN = /ERR_SSL_CLIENT_AUTH_CERT_NEEDED|ERR_BAD_SSL_CLIENT_
 // requests. That path follows redirects itself, so it is used only after the
 // hop-by-hop transport reports that a certificate is required.
 const mtlsHopRequest: HopRequest = async (url, init) => {
-  const result = await probeRequest(url, init.headers ?? {});
+  const result = await probeRequest(url, init.headers ?? {}, init.signal);
   // This path follows redirects itself, so a hop cannot be validated. Rather
   // than trust an unvalidated destination, a redirected mTLS backend fails.
   if (result.url && result.url !== url) {

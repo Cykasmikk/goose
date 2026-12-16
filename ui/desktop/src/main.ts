@@ -28,6 +28,10 @@ import os from 'node:os';
 import { execFileSync, spawn, execFile } from 'child_process';
 import { connectRemoteBackend } from './remoteBackends';
 import { closeBackendProbe } from './backendProbe';
+import {
+  clientCertificatePreferencesFromEnv,
+  selectClientCertificate,
+} from './clientCertificateSelection';
 import { installBackendCertificateVerifiers } from './backendCertificateVerifier';
 import { configureProxy } from './proxy';
 import { startGooseServe } from './gooseServe';
@@ -384,8 +388,6 @@ function isTrustedHost(hostname: string): boolean {
   return getBackendCertificateTrusts(hostname).length > 0;
 }
 
-const clientCertificatesByHost = new Map<string, string>();
-
 // Renderer requests: pin to the exact cert once known.
 app.on('certificate-error', (event, _webContents, url, _error, certificate, callback) => {
   const parsed = new URL(url);
@@ -398,21 +400,33 @@ app.on('certificate-error', (event, _webContents, url, _error, certificate, call
   callback(verifyBackendCertificate(parsed.hostname, certificate.fingerprint));
 });
 
-// Electron answers Chromium's client-auth callback with the first certificate the
-// server's acceptable-CA list matched, which is left in place so the full chain is
-// sent. This only records what went out so the connection test can report it.
-app.on('select-client-certificate', (_event, _webContents, url, certificates) => {
-  const [certificate] = certificates;
-  const { hostname } = new URL(url);
-  if (!certificate) {
-    clientCertificatesByHost.delete(hostname);
+const activeExternalBackendHost = (): string | null => {
+  try {
+    const backend = getActiveExternalBackend(getSettings());
+    return backend ? new URL(backend.url).hostname : null;
+  } catch {
+    return null;
+  }
+};
+
+app.on('select-client-certificate', (event, _webContents, url, certificates, callback) => {
+  event.preventDefault();
+  const decision = selectClientCertificate(
+    url,
+    certificates,
+    clientCertificatePreferencesFromEnv(process.env, activeExternalBackendHost())
+  );
+
+  if (decision.kind === 'none') {
+    log.warn(`[Main] No client certificate sent to ${url}: ${decision.reason}`);
+    callback();
     return;
   }
 
-  clientCertificatesByHost.set(hostname, certificate.subjectName);
   log.info(
-    `[Main] Sending client certificate "${certificate.subjectName}" to ${url} (${certificates.length} offered)`
+    `[Main] Sending client certificate "${decision.certificate.subjectName}" to ${url}: ${decision.reason}`
   );
+  callback(decision.certificate);
 });
 
 app.whenReady().then(() => {
@@ -475,7 +489,8 @@ if (process.platform !== 'darwin') {
         const parsedUrl = new URL(protocolUrl);
         // If it's a bot/recipe URL, reuse an existing window or open a new one
         if (parsedUrl.hostname === 'bot' || parsedUrl.hostname === 'recipe') {
-          app.whenReady()
+          app
+            .whenReady()
             .then(() => handleRecipeDeepLink(protocolUrl, parsedUrl))
             .catch((error) => log.error('[Main] Failed to open recipe link:', errorMessage(error)));
           return; // Skip the rest of the handler

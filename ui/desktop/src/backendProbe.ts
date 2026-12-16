@@ -19,19 +19,41 @@ export interface ProbeRequestResult {
 }
 
 let probeView: WebContentsView | null = null;
+let probeOrigin: string | null = null;
 
 const getProbeView = async (origin: string): Promise<WebContentsView> => {
-  if (probeView && !probeView.webContents.isDestroyed()) {
+  if (probeView && !probeView.webContents.isDestroyed() && probeOrigin === origin) {
     return probeView;
   }
 
+  closeBackendProbe();
   probeView = new WebContentsView({
-    webPreferences: { partition: PROBE_PARTITION, nodeIntegration: false, contextIsolation: true },
+    webPreferences: {
+      partition: PROBE_PARTITION,
+      nodeIntegration: false,
+      contextIsolation: true,
+      sandbox: true,
+    },
   });
+  probeOrigin = origin;
   // The document must share the backend's origin, otherwise its fetches are
   // cross-origin and blocked before a client certificate is ever requested.
   await probeView.webContents.loadURL(origin).catch(() => undefined);
   return probeView;
+};
+
+const abortable = <T>(promise: Promise<T>, signal?: AbortSignal): Promise<T> => {
+  if (!signal) {
+    return promise;
+  }
+  if (signal.aborted) {
+    return Promise.reject(new Error('Request aborted'));
+  }
+  return new Promise<T>((resolve, reject) => {
+    const onAbort = () => reject(new Error('Request aborted'));
+    signal.addEventListener('abort', onAbort, { once: true });
+    promise.then(resolve, reject).finally(() => signal.removeEventListener('abort', onAbort));
+  });
 };
 
 // Redirects are followed by the renderer because a manual redirect yields an
@@ -39,12 +61,14 @@ const getProbeView = async (origin: string): Promise<WebContentsView> => {
 // on this path. Only the final response is reported.
 export const probeRequest = async (
   url: string,
-  headers: Record<string, string>
+  headers: Record<string, string>,
+  signal?: AbortSignal
 ): Promise<ProbeRequestResult> => {
-  const view = await getProbeView(new URL(url).origin);
+  const view = await abortable(getProbeView(new URL(url).origin), signal);
   const request = JSON.stringify({ url, headers });
 
-  const result: ProbeResult = await (view.webContents.executeJavaScript(`
+  const result: ProbeResult = await abortable(
+    view.webContents.executeJavaScript(`
     (async () => {
       const request = ${request};
       try {
@@ -60,7 +84,9 @@ export const probeRequest = async (
         return { ok: false, message: String((error && error.message) || error) };
       }
     })()
-  `) as Promise<ProbeResult>);
+  `) as Promise<ProbeResult>,
+    signal
+  );
 
   if (result.ok !== true) {
     throw new Error(result.message);
@@ -75,6 +101,9 @@ export const probeRequest = async (
 };
 
 export const closeBackendProbe = (): void => {
-  probeView?.webContents.close();
+  if (probeView && !probeView.webContents.isDestroyed()) {
+    probeView.webContents.close();
+  }
   probeView = null;
+  probeOrigin = null;
 };
